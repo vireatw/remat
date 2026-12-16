@@ -7,7 +7,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup,
-  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
+  sendEmailVerification, reload
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 function ready(api) {
@@ -19,16 +20,23 @@ const cfg = window.REMAT_FIREBASE_CONFIG;
 if (!cfg || !cfg.apiKey || /請貼上/.test(cfg.apiKey) || !cfg.projectId) {
   ready({ error: "config" });
 } else {
-  try {
-    start(cfg);
-  } catch (e) {
+  start(cfg).catch((e) => {
     console.error(e);
     ready({ error: "init" });
-  }
+  });
 }
 
-function start(cfg) {
+async function start(cfg) {
   const app = initializeApp(cfg);
+  // App Check：config.js 有填 appCheckKey 才會啟用，用來擋掉不是從本站發出的請求
+  if (cfg.appCheckKey) {
+    try {
+      const ac = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");
+      ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(cfg.appCheckKey), isTokenAutoRefreshEnabled: true });
+    } catch (e) {
+      console.warn("app check off", e);
+    }
+  }
   // 把讀過的資料存在裝置上：重新整理時不用全部重新下載，也比較省免費額度
   let fs;
   try {
@@ -128,11 +136,28 @@ function start(cfg) {
     // 陣列加減一項（收藏用），不會蓋掉別台裝置的資料
     arrayUnion: (...v) => arrayUnion(...v),
     arrayRemove: (...v) => arrayRemove(...v),
-    onAuth: (cb) => onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, email: u.email || "", name: u.displayName || "" } : null)),
+    onAuth: (cb) => onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, email: u.email || "", name: u.displayName || "", verified: !!u.emailVerified } : null)),
     isAdmin: async (uid) => { try { return (await getDoc(doc(fs, "admins", uid))).exists(); } catch (e) { return false; } },
     google: () => authGuard(() => signInWithPopup(auth, new GoogleAuthProvider())),
     emailIn: (email, pw) => authGuard(() => signInWithEmailAndPassword(auth, email, pw)),
-    emailUp: (email, pw) => authGuard(() => createUserWithEmailAndPassword(auth, email, pw)),
+    // 註冊後自動寄驗證信；驗證過才能刊登和開新對話
+    emailUp: (email, pw) => authGuard(async () => {
+      const cred = await createUserWithEmailAndPassword(auth, email, pw);
+      try { await sendEmailVerification(cred.user); } catch (e) { console.warn(e); }
+      return cred;
+    }),
+    sendVerify: () => authGuard(async () => {
+      if (!auth.currentUser) throw { code: "auth/no-user" };
+      await sendEmailVerification(auth.currentUser);
+    }),
+    // 使用者點完信裡的連結後呼叫：重新讀帳號狀態，並換一張帶有「已驗證」的通行證
+    refreshUser: async () => {
+      const u = auth.currentUser;
+      if (!u) return false;
+      await reload(u);
+      if (u.emailVerified) await u.getIdToken(true);
+      return !!u.emailVerified;
+    },
     reset: (email) => authGuard(() => sendPasswordResetEmail(auth, email)),
     signOut: () => signOut(auth)
   });

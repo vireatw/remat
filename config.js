@@ -6,7 +6,9 @@ const firebaseConfig = {
   storageBucket: "remat-8e08c.firebasestorage.app",
   messagingSenderId: "762912259858",
   appId: "1:762912259858:web:ba5afce9144954b655bdcb",
-  measurementId: "G-HS0E35B645"
+  measurementId: "G-HS0E35B645",
+  // App Check 的 reCAPTCHA v3「網站金鑰」。留空 = 不啟用。
+  appCheckKey: ""
 };
 
 // ↓ 這一行不要動
