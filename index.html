@@ -589,7 +589,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <div class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlgText">
   <div class="dialog-box">
     <p id="dlgText"></p>
-    <div class="acts"><button class="btn sm" type="button" id="dlgNo">取消</button><button class="btn sm primary" type="button" id="dlgYes">確定</button></div>
+    <div class="acts"><button class="btn sm" type="button" id="dlgAlt" hidden>重寄驗證信</button><button class="btn sm" type="button" id="dlgNo">取消</button><button class="btn sm primary" type="button" id="dlgYes">確定</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -647,6 +647,49 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 function confirmBox(text){return new Promise(res=>{const d=$("#dialog");$("#dlgText").textContent=text;d.classList.add("open");
   const done=v=>{d.classList.remove("open");$("#dlgYes").onclick=null;$("#dlgNo").onclick=null;res(v);};
   $("#dlgYes").onclick=()=>done(true);$("#dlgNo").onclick=()=>done(false);$("#dlgYes").focus();});}
+/* ---------- Email 驗證：驗證過才能刊登和開新對話（擋灌水帳號） ---------- */
+function isVerified(){return !!(S.authUser&&S.authUser.verified);}
+async function needVerify(after){
+  if(!S.B||!S.authUser)return;
+  // 使用者可能已經點過信裡的連結，先重新確認一次
+  try{if(await S.B.refreshUser()){S.authUser.verified=true;if(after)after();return;}}catch(e){}
+  const d=$("#dialog"),yes=$("#dlgYes"),no=$("#dlgNo"),alt=$("#dlgAlt");
+  $("#dlgText").textContent="刊登和傳訊息前，要先驗證 Email。請到 "+(S.authUser.email||"你的信箱")+" 收信，點信裡的連結，再回來按「我點好了」。沒收到的話看一下垃圾信匣。";
+  yes.textContent="我點好了";no.textContent="先不要";alt.hidden=false;d.classList.add("open");
+  const close=()=>{d.classList.remove("open");yes.onclick=no.onclick=alt.onclick=null;yes.textContent="確定";no.textContent="取消";alt.hidden=true;};
+  no.onclick=close;
+  alt.onclick=async()=>{alt.disabled=true;try{await S.B.sendVerify();toast("驗證信已寄出，請收信");}catch(e){toast(e&&e.code==="auth/too-many-requests"?"寄太多次了，請過幾分鐘再試":"驗證信沒寄出去，請稍後再試");}alt.disabled=false;};
+  yes.onclick=async()=>{yes.disabled=true;let ok=false;try{ok=await S.B.refreshUser();}catch(e){}yes.disabled=false;
+    if(ok){S.authUser.verified=true;close();toast("Email 驗證完成");if(after)after();}else toast("還沒驗證成功，請先點信裡的連結");};
+  yes.focus();
+}
+/* ---------- 聯絡方式：電話和 LINE 存在 contacts/{刊登編號}，登入後才讀得到 ---------- */
+const CONTACTS=new Map();
+async function loadContact(l){
+  if(!l||!S.uid||!S.db)return null;
+  if(CONTACTS.has(l.id))return CONTACTS.get(l.id);
+  let c=null;
+  try{const sn=await S.db.doc("contacts/"+l.id).get();if(sn.exists){const d=sn.data()||{};c={phone:String(d.phone||"").trim(),line:String(d.line||"").trim()};}}catch(e){}
+  if(!c)c={phone:String(l.phone||"").trim(),line:String(l.line||"").trim()}; // 舊刊登：電話還在刊登資料裡
+  CONTACTS.set(l.id,c);return c;
+}
+// 把舊刊登裡的電話、LINE 搬到 contacts（只搬自己的；管理員可以搬全部）。規則還沒發布時會失敗，下次再試。
+async function migrateContacts(list){
+  if(S.migrating||!S.uid||!S.db||!Array.isArray(list))return false;
+  S.migrating=true;let clean=true;
+  try{
+    for(const l of list){
+      if(!l||!(l.phone||l.line))continue;
+      if(l.ownerId!==S.uid&&!S.isOwner)continue;
+      const ct={phone:String(l.phone||"").trim().slice(0,20),line:String(l.line||"").trim().slice(0,30)};
+      await S.db.doc("contacts/"+l.id).set({phone:ct.phone,line:ct.line,ownerId:l.ownerId});
+      CONTACTS.set(l.id,ct);
+      const b=Object.assign({},l);delete b.id;delete b.phone;delete b.line;b.updatedAt=Date.now();
+      try{await S.db.doc("listings/"+l.id).set(b);}catch(e){clean=false;}
+    }
+  }catch(e){clean=false;}
+  S.migrating=false;return clean;
+}
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function timeAgo(ms){if(!ms)return"";const s=(Date.now()-ms)/1000;if(s<60)return"剛剛";if(s<3600)return Math.floor(s/60)+" 分鐘前";if(s<86400)return Math.floor(s/3600)+" 小時前";if(s<86400*7)return Math.floor(s/86400)+" 天前";const d=new Date(ms);return (d.getMonth()+1)+"/"+d.getDate();}
@@ -770,7 +813,7 @@ function renderMe(full){
    '<h2>我的</h2>'+
    '<div class="mini-stats" id="meStats">'+statsH+'</div>'+
    '<div class="panelcard"><div class="sec-h">我的聯絡方式</div>'+
-    '<p style="margin:0;font-size:13px;color:var(--muted)">只有你自己看得到，刊登時會自動帶入。別人要點開你的刊登才會看到電話或 LINE。</p>'+
+    '<p style="margin:0;font-size:13px;color:var(--muted)">只有你自己看得到，刊登時會自動帶入。登入的人點開你的刊登才會看到電話或 LINE。</p>'+
     '<div class="field"><label for="meName">聯絡人／公司</label><input class="inp" id="meName" maxlength="30" value="'+esc(S.me.name)+'" placeholder="例：陳師傅、大樹營造"></div>'+
     '<div class="row2"><div class="field"><label for="mePhone">電話</label><input class="inp" id="mePhone" inputmode="tel" maxlength="20" value="'+esc(S.me.phone)+'" placeholder="0912-345-678"></div>'+
     '<div class="field"><label for="meLine">LINE ID</label><input class="inp" id="meLine" maxlength="30" value="'+esc(S.me.line)+'" placeholder="選填"></div></div>'+
@@ -893,6 +936,7 @@ function chatFromThread(t){return{tid:t.id,listingId:t.listingId,sellerId:t.sell
 function chatForListing(l){
   if(!S.db){toast("沒有連上資料庫，現在不能傳訊息");return;}
   if(!S.uid){openLogin("登入後就能傳訊息給刊登的人。",()=>chatForListing(l));return;}
+  if(!isVerified()&&!S.threads.some(x=>x.id===sid(l.id)+"~"+sid(S.uid))){needVerify(()=>chatForListing(l));return;}
   if(l.sample){toast("範例刊登沒有真的賣家，不能傳訊息");return;}
   if(l.ownerId===S.uid){toast("這是你自己的刊登");return;}
   const tid=sid(l.id)+"~"+sid(S.uid);
@@ -993,6 +1037,7 @@ async function openDetail(id){
   const c=CATMAP[l.cat]||CATMAP.other;const th=safeImg(l.thumb);
   $("#dPhotos").innerHTML='<div class="g-count"><div class="gallery'+(!th&&!(l.photoCount>0)?' nophoto':'')+'" id="gal">'+(th?'<div><img alt="'+esc(l.title)+'" src="'+esc(th)+'"></div>':'<div><span class="glyph" aria-hidden="true">'+esc(c.g)+'</span></div>')+'</div>'+(l.photoCount>1?'<span class="g-badge">'+l.photoCount+' 張，左右滑</span>':'')+'</div>';
   renderDetailBody();
+  if(S.uid&&!CONTACTS.has(id))loadContact(l).then(()=>{if(S.openId===id)renderDetailBody();});
   if(S.db&&l.photoCount>0){
     const key=id+":"+(l.updatedAt||0);
     try{
@@ -1016,7 +1061,7 @@ function renderDetailBody(){
   $("#dHead").textContent=want?"求料":"出料";
   const fb=$("#dFav");fb.innerHTML=HEART;fb.setAttribute("aria-pressed",isFav(l.id));fb.setAttribute("aria-label",isFav(l.id)?"取消收藏":"收藏");
   const pick=(Array.isArray(l.pickup)?l.pickup:[]).map(k=>PICKUP[k]).filter(Boolean);
-  const phone=String(l.phone||"").trim(),line=String(l.line||"").trim();
+  const ct=S.uid?CONTACTS.get(l.id):null;const phone=ct?ct.phone:"",line=ct?ct.line:"";
   let h='<div class="d-sec"><div class="tags"><span class="cat">'+esc(c.name)+'</span><span class="pill '+st[1]+'">'+st[0]+'</span>'+urgencyPill(l)+(l.sample?'<span class="pill p-sample">範例</span>':'')+'</div>'+
     '<h3 class="d-title">'+esc(l.title)+'</h3>'+
     '<div class="d-big"><div class="box"><div class="lbl">'+(want?"需要數量":"剩餘數量")+'</div><div class="val"><span class="num">'+fmtN(l.qty)+'</span> '+esc(l.unit)+'</div></div>'+
@@ -1031,7 +1076,9 @@ function renderDetailBody(){
   h+='<div class="d-sec"><div class="sec-h">聯絡 '+esc(l.contactName||"")+'</div>'+
     (phone?'<div class="contact-row"><span class="v">'+esc(phone)+'</span>'+(canManage?'<a class="btn sm yellow" href="tel:'+esc(phone.replace(/[^\d+]/g,""))+'">撥打</a>':'')+'<button class="btn sm" type="button" data-copy="'+esc(phone)+'">複製</button></div>':'')+
     (line?'<div class="contact-row"><span style="font-size:13px;color:var(--muted)">LINE</span><span class="v">'+esc(line)+'</span><button class="btn sm" type="button" data-copy="'+esc(line)+'">複製</button></div>':'')+
-    (!phone&&!line?'<span style="color:var(--muted)">刊登者沒有留聯絡方式。</span>':'')+
+    (!S.uid?'<div class="contact-row"><span style="color:var(--muted);margin-right:auto">登入後才看得到電話和 LINE。</span><button class="btn sm" type="button" data-login>登入或註冊</button></div>':
+      !ct?'<span style="color:var(--muted)">讀取聯絡方式…</span>':
+      !phone&&!line?'<span style="color:var(--muted)">刊登者沒有留聯絡方式。</span>':'')+
     '<span style="font-size:13px;color:var(--muted)">接料前請先確認數量、狀況和搬運方式，現場看過再付款。</span></div>';
   if(canManage){
     h+='<div class="d-sec"><div class="sec-h">'+(mine?"更新狀態":"管理（你是管理員）")+'</div><div class="statusbar">'+
@@ -1070,7 +1117,10 @@ async function writeTry(fn){
     catch(e){
       const code=e&&e.code;
       if(code==="unavailable"&&attempt===0){await new Promise(r=>setTimeout(r,500+Math.random()*700));continue;}
-      if(code==="permission_denied"){toast(S.uid?"沒有權限做這件事":"請先登入");if(!S.uid)openLogin("請先登入。");}
+      if(code==="permission_denied"){
+        if(S.uid&&!isVerified())needVerify();
+        else{toast(S.uid?"沒有權限做這件事":"請先登入");if(!S.uid)openLogin("請先登入。");}
+      }
       else if(code==="invalid_argument")toast("資料格式不對，或照片太大，請換一張再試");
       else if(code==="quota_exceeded")toast("資料庫空間滿了，請刪掉一些舊刊登");
       else if(code==="resource_exhausted")toast("操作太頻繁，請稍等一下再試");
@@ -1089,6 +1139,8 @@ async function delListing(id){
   const ok=await write(async()=>{await S.db.doc("listings/"+id).delete();});
   if(ok){
     for(let i=0;i<4;i++){try{await S.db.doc("photos/"+id+"-"+i).delete();}catch(e){}}
+    try{await S.db.doc("contacts/"+id).delete();}catch(e){}
+    CONTACTS.delete(id);
     closeSheet("#detailSheet");toast("已刪除");
   }
 }
@@ -1106,11 +1158,15 @@ async function compress(file){
 
 /* ---------- post form ---------- */
 function blank(){return{kind:S.kind,cat:S.cat!=="all"?S.cat:"",title:"",qty:"",unit:"箱",spec:"",desc:"",priceMode:"free",price:"",county:S.me.county||"",area:S.me.area||"",deadline:"",pickup:["self"],contactName:S.me.name||"",phone:S.me.phone||"",line:S.me.line||""};}
-function openPost(editId){
+function openPost(editId,loaded){
   if(!S.db){toast(S.loadErr?"沒有連上資料庫，現在不能刊登":"還在連線，請稍等一下");return;}
   if(!S.uid){openLogin("登入後就能刊登材料。",()=>openPost(editId));return;}
+  if(!editId&&!isVerified()){needVerify(()=>openPost(null));return;}
+  // 編輯時先把這筆的電話、LINE 讀回來，才能帶進表單
+  if(editId&&!loaded&&!CONTACTS.has(editId)){loadContact(getL(editId)).then(()=>openPost(editId,true));return;}
   S.editId=editId||null;S.newPhotos=null;S.pending=null;
   const l=editId?Object.assign(blank(),getL(editId)):blank();
+  if(editId){const ct=CONTACTS.get(editId);l.phone=ct?ct.phone:"";l.line=ct?ct.line:"";}
   S.keepPhotoCount=editId?(l.photoCount||0):0;
   $("#pHead").textContent=editId?"編輯刊登":"刊登材料";$("#postSubmit").textContent=editId?"儲存修改":"刊登";
   const f=$("#postForm");
@@ -1207,9 +1263,16 @@ $("#postForm").addEventListener("submit",async e=>{
     let photoCount=oldCount,thumb=old?(old.thumb||""):"";
     if(photos){photoCount=photos.length;thumb=photos[0]?photos[0].thumb:"";}
     const now=Date.now();
-    const body=Object.assign({},data,{photoCount,thumb,updatedAt:now,ownerId:old?old.ownerId:uid,status:old?(old.status||"open"):"open",createdAt:old?(old.createdAt||now):S.pending.createdAt,sample:old?!!old.sample:false});
+    const pub=Object.assign({},data);delete pub.phone;delete pub.line; // 電話、LINE 不放在公開的刊登資料裡
+    const body=Object.assign({},pub,{photoCount,thumb,updatedAt:now,ownerId:old?old.ownerId:uid,status:old?(old.status||"open"):"open",createdAt:old?(old.createdAt||now):S.pending.createdAt,sample:old?!!old.sample:false});
     // 先存刊登，再存照片（規則要求照片只能放在自己的刊登底下）
     await ref.set(body);
+    try{await S.db.doc("contacts/"+id).set({phone:data.phone,line:data.line,ownerId:body.ownerId});}
+    catch(e){
+      // 新的資料庫規則還沒發布時，先照舊把聯絡方式放在刊登裡，之後會自動搬走
+      if(e&&e.code==="permission_denied")await ref.set(Object.assign({},body,{phone:data.phone,line:data.line}));else throw e;
+    }
+    CONTACTS.set(id,{phone:data.phone,line:data.line});
     if(photos){
       await Promise.all(photos.map((ph,i)=>S.db.doc("photos/"+id+"-"+i).set({img:ph.full,listingId:id,ownerId:uid})));
       for(let i=photos.length;i<oldCount;i++){try{await S.db.doc("photos/"+id+"-"+i).delete();}catch(e){}}
@@ -1343,7 +1406,7 @@ async function doAuth(fn){
 const lgVals=()=>({email:$("#lgEmail").value.trim(),pw:$("#lgPw").value});
 $("#lgGoogle").onclick=()=>doAuth(()=>S.B.google());
 $("#lgForm").addEventListener("submit",e=>{e.preventDefault();const v=lgVals();if(!v.email||!v.pw){$("#lgErr").textContent="請填 Email 和密碼";return;}doAuth(()=>S.B.emailIn(v.email,v.pw));});
-$("#lgUp").onclick=()=>{const v=lgVals();if(!v.email||v.pw.length<6){$("#lgErr").textContent="請填 Email，密碼至少 6 個字";return;}doAuth(()=>S.B.emailUp(v.email,v.pw));};
+$("#lgUp").onclick=()=>{const v=lgVals();if(!v.email||v.pw.length<8){$("#lgErr").textContent="請填 Email，密碼至少 8 個字";return;}doAuth(()=>S.B.emailUp(v.email,v.pw));};
 $("#lgReset").onclick=()=>{const v=lgVals();if(!v.email){$("#lgErr").textContent="先在上面填你的 Email，再按忘記密碼";return;}doAuth(async()=>{await S.B.reset(v.email);toast("重設密碼的信已寄到 "+v.email);});};
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-login]")){openLogin();return;}
@@ -1383,6 +1446,7 @@ function waitBackend(){
     if(threadUnsub){threadUnsub();threadUnsub=null;}
     if(mineUnsub){mineUnsub();mineUnsub=null;}
     S.authUser=u;S.uid=u?u.uid:null;S.threads=[];S.mine=null;S.isOwner=false;S.canWrite=u?true:null;S.ready=true;S.profileReady=false;
+    CONTACTS.clear();
     if(!u){
       // 沒登入或登出：清掉帳號的聯絡資料，只留位置；收藏改用這台裝置的清單
       S.me={name:"",phone:"",line:"",county:S.me.county||"",area:S.me.area||""};lsSet("jieliao.me",S.me);
@@ -1391,6 +1455,12 @@ function waitBackend(){
     }else{
       const uid=u.uid;
       S.isOwner=await B.isAdmin(uid);if(gen!==authGen)return;
+      // 管理員：把所有舊刊登的電話搬到 contacts，全部搬完後就不再檢查
+      if(S.isOwner&&!lsGet("jieliao.mig1")){
+        S.db.collection("listings").orderBy("createdAt","desc").limit(300).get()
+          .then(sn=>migrateContacts(sn.docs.map(d=>Object.assign({id:d.id},d.data()))))
+          .then(clean=>{if(clean)lsSet("jieliao.mig1",1);}).catch(()=>{});
+      }
       try{
         const p=await S.db.doc("users/"+uid).get();if(gen!==authGen)return;
         const d=p.exists?(p.data()||{}):{};
@@ -1412,6 +1482,7 @@ function waitBackend(){
         // 我的刊登另外抓，不受首頁只載入最新幾筆影響
         mineUnsub=S.db.collection("listings").where("ownerId","==",uid).limit(100).onSnapshot(snap=>{
           S.mine=snap.docs.map(d=>Object.assign({id:d.id},d.data()));render();
+          if(S.mine.some(l=>l.phone||l.line))migrateContacts(S.mine);
         },()=>{});
       }catch(e){}
       if(document.querySelector("#loginSheet.open")){closeSheet("#loginSheet");toast("登入成功");}
@@ -1419,6 +1490,7 @@ function waitBackend(){
     }
     if(S.view==="me")renderMe(true);
     render();
+    if(S.openId){const ol=getL(S.openId);renderDetailBody();if(ol&&S.uid)loadContact(ol).then(()=>{if(S.openId===ol.id)renderDetailBody();});}
     if(S.wantPost&&gen===authGen){S.wantPost=false;setTimeout(()=>openPost(null),50);}
   });
 })();
