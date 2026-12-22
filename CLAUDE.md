@@ -72,6 +72,9 @@ If you change any field, update `firestore.rules` to match and tell Danny to rep
 - **Fonts:** body text uses the device's built-in Chinese font (PingFang TC on Apple, Microsoft JhengHei on Windows, Noto Sans CJK on Android) so nothing heavy downloads. Barlow Condensed (Google Fonts) for numbers. The header wordmark is **not text**: it is an inline SVG (`.logo-type`) of outlined glyphs (Noto Sans TC 900 for 接好料, Barlow Condensed 800 for ReMat, Noto Sans TC 400 for the subtitle), because browsers place font glyphs at different heights (iPhone Safari drew 接好料 about 2pt lower than Chrome). To change it, regenerate the paths with fontTools from the Google Fonts `text=` subsets and re-measure.
 - **Logo (B6 "材料堆疊"):** two yellow loop arrows around a pile of three white blocks, on a dark rounded square. The inline SVG is in the header. Keep the blocks optically centered at `y=37.5` and `y=49.5`.
 - **Header:** yellow. Icon 44px with the SVG wordmark exactly 44px tall: `接好料` (22px) + 8px gap + `ReMat` scaled so its capitals are exactly as tall as `接好料` ink (tops at y≈3.3, bottoms at y≈24.3), then `工地剩料，就近接手` (13.5px) evenly spread so its ink spans the same left and right edges (y≈31–43.3).
+- **Material drawings (`ART` / `artHTML(cat)` in `index.html`):** ten inline SVGs, one per category, drawn as oblique solids with light from the top left on a tinted ground (120×90 viewBox). Used for listings without a photo (always with the hazard stripe underneath), the category picker in the post form, empty states and the 關於 hero. Match this style when adding a category; do not go back to single-character placeholders.
+- **Listing cards:** 112px thumb on phones; price is the largest number. `可接料` is the default and is not shown on cards, only `已預約`/`已接走` and deadlines. Counts sit in the 出料/求料 switch and the 顯示已接走 toggle, not in a separate row.
+- **Post form:** four white `.fgroup` blocks (what · item · price and place · photos and contact).
 - **Layout breakpoints:**
   - **Phone (<768px):** one column. Bottom nav in this order: **找料 · 訊息 · 刊登 (raised yellow, center) · 關於 · 我的**.
   - **≥768px (iPad):** nav moves into the header (`.topnav`), listings become a card grid, and sheets become centered modals.
@@ -80,6 +83,9 @@ If you change any field, update `firestore.rules` to match and tell Danny to rep
 - **Tap targets:** at least 40px (chips, filters, small buttons) and 44px for icon buttons; the card heart is 36px with a 44px hit area. People use this outdoors, sometimes with gloves.
 - **Text colors:** `--muted` `#5E6166`, `--warn-text` `#B33A08` for orange-red text (keep `--warn` for fills). Keep text contrast ≥ 4.5:1.
 - **URLs:** `#l=<listingId>` opens a listing (set while the detail sheet is open, used by the 分享 button); `#post` opens the post form (home-screen shortcut).
+- **Motion:** every animation says where something came from or went, can be interrupted, and is skipped under `prefers-reduced-motion` (check `canMove()`). Use the helpers instead of new one-offs: `flip(box, draw)` for list redraws (sort/filter/delete), `playSheet` (detail expands from its card, chat from the right, others from below), `countTo(key, el, n)`, `moveInd()` for the nav indicators, `tick(btn)` for copy success. Animate `translate`/`scale`/`opacity`/`clip-path` only; use the individual `translate`/`scale` properties because `.panel` already uses `transform`. Magnetic 刊登 button and card spotlight are mouse-only.
+- **Delete has undo:** `askUndo(id)` hides the listing (`S.gone`) and really deletes after 6 s, or at once when the page is hidden or the user logs out. Any new place that lists `S.listings` must skip `S.gone[l.id]`.
+- **Photo order:** photos in the post form can be dragged (or moved with arrow keys); the first is the cover.
 - **Sheets:** `openSheet`/`closeSheet` move focus into the sheet, make everything behind it `inert`, and restore focus on close. Use them for any new sheet.
 
 ## Working on the code
