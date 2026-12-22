@@ -83,6 +83,9 @@ If you change any field, update `firestore.rules` to match and tell Danny to rep
 - **Tap targets:** at least 40px (chips, filters, small buttons) and 44px for icon buttons; the card heart is 36px with a 44px hit area. People use this outdoors, sometimes with gloves.
 - **Text colors:** `--muted` `#5E6166`, `--warn-text` `#B33A08` for orange-red text (keep `--warn` for fills). Keep text contrast ≥ 4.5:1.
 - **URLs:** `#l=<listingId>` opens a listing (set while the detail sheet is open, used by the 分享 button); `#post` opens the post form (home-screen shortcut).
+- **Motion:** every animation says where something came from or went, can be interrupted, and is skipped under `prefers-reduced-motion` (check `canMove()`). Use the helpers instead of new one-offs: `flip(box, draw)` for list redraws (sort/filter/delete), `playSheet` (detail expands from its card, chat from the right, others from below), `countTo(key, el, n)`, `moveInd()` for the nav indicators, `tick(btn)` for copy success. Animate `translate`/`scale`/`opacity`/`clip-path` only; use the individual `translate`/`scale` properties because `.panel` already uses `transform`. Magnetic 刊登 button and card spotlight are mouse-only.
+- **Delete has undo:** `askUndo(id)` hides the listing (`S.gone`) and really deletes after 6 s, or at once when the page is hidden or the user logs out. Any new place that lists `S.listings` must skip `S.gone[l.id]`.
+- **Photo order:** photos in the post form can be dragged (or moved with arrow keys); the first is the cover.
 - **Sheets:** `openSheet`/`closeSheet` move focus into the sheet, make everything behind it `inert`, and restore focus on close. Use them for any new sheet.
 
 ## Working on the code
