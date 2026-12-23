@@ -53,6 +53,10 @@
   --warn:#D4470E;
   --sunk:#E4E2DA;
   --faint:#8A877A;
+  --edge:#BBB8AC;       /* 次要按鈕邊框 */
+  --press:#F7F6F1;      /* 滑過、按下的底色 */
+  --warn-bg:#FDE7DC;
+  --warn-line:#F2B79A;
   --ease:cubic-bezier(.2,0,0,1);
   --warn-text:#B33A08; /* 紅橘色的字用深一點，戶外陽光下也看得清楚 */
   --display:"Barlow Condensed","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
@@ -88,12 +92,12 @@ button,a,label{-webkit-tap-highlight-color:transparent} /* 改用按下去縮小
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 16px 0;background:var(--sunk);border-radius:10px;padding:4px}
 .seg button{border:0;background:transparent;border-radius:6px;padding:8px;font-weight:700;font-size:15px;color:var(--muted);display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .seg button small{font-weight:500;font-size:12px}
-.seg .num{font-size:17px;margin-left:2px}
+.seg .num{font-size:16px;margin-left:2px}
 .seg button[aria-pressed="true"] small{color:var(--muted)}
 .tog .num{font-size:15px;color:var(--ink)}
 .tog .num:empty{display:none}
 .seg{position:relative}
-.seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:6px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12);transition:translate .28s var(--ease)}
+.seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:6px;background:var(--card);box-shadow:0 1px 2px rgba(27,28,30,.12);transition:translate .28s var(--ease)}
 .seg:has(#kindWant[aria-pressed="true"])::before{translate:calc(100% + 4px) 0}
 .seg button{position:relative}
 .seg button[aria-pressed="true"]{color:var(--ink)}
@@ -107,7 +111,7 @@ button,a,label{-webkit-tap-highlight-color:transparent} /* 改用按下去縮小
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 
-.filters{display:flex;overflow-x:auto;scrollbar-width:none;align-items:center;gap:8px;padding:10px 16px 4px}
+.filters{display:flex;overflow-x:auto;scrollbar-width:none;align-items:center;gap:8px;padding:12px 16px 4px}
 .filters::-webkit-scrollbar{display:none}
 .filters>*{flex:none}
 .filters select{border:1.5px solid var(--line);background:var(--card);border-radius:8px;height:40px;padding:0 8px;font-size:14px}
@@ -132,20 +136,20 @@ button,a,label{-webkit-tap-highlight-color:transparent} /* 改用按下去縮小
 .pill{font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;line-height:18px}
 .p-open{background:#E2F2E8;color:#17663B}
 .p-hold{background:#E3ECFB;color:var(--hold)}
-.p-done{background:var(--sunk);color:#555}
-.p-hot{background:#FDE7DC;color:var(--warn-text)}
+.p-done{background:var(--sunk);color:var(--muted)}
+.p-hot{background:var(--warn-bg);color:var(--warn-text)}
 .p-sample{background:var(--hazard);color:var(--ink)}
 .card h3{margin:0;font-size:16px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
 .qty{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qty .num{font-size:17px;color:var(--ink);font-weight:700;margin-right:2px}
+.qty .num{font-size:16px;color:var(--ink);font-weight:700;margin-right:2px}
 .c-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;align-items:baseline;margin-top:auto}
 .price{font-weight:700;font-size:16px;white-space:nowrap;flex:none}
-.price .num{font-size:21px;line-height:1}
-.price.free{color:var(--go);font-size:17px}
+.price .num{font-size:20px;line-height:1}
+.price.free{color:var(--go);font-size:16px}
 /* 收藏愛心：手機版疊在縮圖右上角（卡片邊框 1 + padding 12，距縮圖上緣、右緣各 4px）；看起來 36px，可按範圍 44px */
 .cwrap{position:relative;display:grid}
 .fav::after{content:"";position:absolute;inset:-4px}
-.fav{position:absolute;top:17px;left:85px;width:36px;height:36px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 1px 3px rgba(0,0,0,.2);color:var(--ink);display:grid;place-items:center}
+.fav{position:absolute;top:17px;left:85px;width:36px;height:36px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 1px 3px rgba(27,28,30,.2);color:var(--ink);display:grid;place-items:center}
 .fav svg,.d-fav svg{fill:none;stroke:currentColor;display:block}
 .fav[aria-pressed="true"],.d-fav[aria-pressed="true"]{color:var(--warn)}
 .fav[aria-pressed="true"] svg,.d-fav[aria-pressed="true"] svg{fill:currentColor}
@@ -154,8 +158,8 @@ button,a,label{-webkit-tap-highlight-color:transparent} /* 改用按下去縮小
 .empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 20px;text-align:center;color:var(--muted)}
 .empty .art{width:144px;height:108px;margin:0 auto 12px;background:none!important}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
-.notice{margin:12px 16px 0;background:#FFF6D6;border:1px solid #F0D27A;border-radius:10px;padding:10px 12px;font-size:13px}
-.notice.err{background:#FDE7DC;border-color:#F2B79A}
+.notice{margin:12px 16px 0;background:#FFF6D6;border:1px solid #F0D27A;border-radius:10px;padding:12px;font-size:13px}
+.notice.err{background:var(--warn-bg);border-color:var(--warn-line)}
 
 /* bottom nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -174,14 +178,14 @@ button,a,label{-webkit-tap-highlight-color:transparent} /* 改用按下去縮小
 #detailSheet .panel-body{overflow-x:clip}
 .panel{position:absolute;inset:0;max-width:520px;margin:0 auto;background:var(--paper);display:flex;flex-direction:column}
 .panel-head{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
-.panel-head h2{margin:0;font-size:17px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-head h2{margin:0;font-size:16px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{border:0;background:var(--sunk);border-radius:10px;width:44px;height:44px;display:grid;place-items:center;flex:none}
 .panel-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.panel-foot{background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px}
-.btn{border:1.5px solid #BBB8AC;background:var(--card);border-radius:10px;padding:12px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.panel-foot{background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px}
+.btn{border:1.5px solid var(--edge);background:var(--card);border-radius:10px;padding:12px 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.yellow{background:var(--hazard);border-color:var(--hazard)}
-.btn.danger{border-color:#E3B9A6;color:var(--warn-text)}
+.btn.danger{border-color:var(--warn-line);color:var(--warn-text)}
 .btn.grow{flex:1}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.sm{padding:0 14px;min-height:40px;font-size:14px;border-radius:8px}
@@ -206,7 +210,7 @@ button,a,label{-webkit-tap-highlight-color:transparent} /* 改用按下去縮小
 .kv{margin:0;display:grid;grid-template-columns:84px 1fr;gap:8px 12px;font-size:15px}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;word-break:break-word}
-.desc{white-space:pre-wrap;margin:0;font-size:15px;max-width:65ch}
+.desc{white-space:pre-wrap;margin:4px 0 0;font-size:15px;max-width:65ch}
 .sec-h{font-size:16px;font-weight:700;margin:0}
 .contact-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* 電話和 LINE：標籤同寬，號碼對齊同一條線 */
@@ -264,8 +268,8 @@ textarea.inp{min-height:84px;resize:vertical}
 .kind-pick label{position:relative}
 .kind-pick input{position:absolute;opacity:0}
 .kind-pick label{display:grid}
-.kind-pick span{display:block;height:100%;box-sizing:border-box;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px}
-.kind-pick span b{display:block;font-size:17px}
+.kind-pick span{display:block;height:100%;box-sizing:border-box;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:12px}
+.kind-pick span b{display:block;font-size:16px}
 .kind-pick span small{display:block;text-wrap:balance;color:var(--muted);font-size:13px}
 .kind-pick input:checked+span{border-color:var(--ink);background:#FFF8E0}
 .kind-pick input:focus-visible+span{outline:3px solid var(--hold);outline-offset:2px}
@@ -277,7 +281,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .photos .ph.drag{z-index:2;cursor:grabbing;scale:1.06;box-shadow:0 8px 20px rgba(27,28,30,.28);transition:scale .16s var(--ease)}
 .photos .ph img{pointer-events:none}
 .cover{position:absolute;left:4px;bottom:4px;background:var(--hazard);font-size:12px;font-weight:700;line-height:20px;border-radius:4px;padding:0 6px}
-.photos .add{aspect-ratio:1;border:1.5px dashed #8A877A;border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;background:var(--card);cursor:pointer}
+.photos .add{aspect-ratio:1;border:1.5px dashed var(--faint);border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;background:var(--card);cursor:pointer}
 .photos .add.big{grid-column:span 2;aspect-ratio:2/1;font-size:15px;font-weight:700;color:var(--ink);gap:2px;align-content:center}
 .photos .add.big svg{display:block;margin:0 auto}
 .check{display:flex;align-items:center;gap:8px;font-size:15px}
@@ -290,7 +294,9 @@ textarea.inp{min-height:84px;resize:vertical}
 /* me */
 .me{padding:16px;display:grid;gap:16px}
 .me h2{margin:0;font-size:24px;line-height:32px}
-.me>.sec-h{margin-top:8px}
+.me .sec-h{margin:0}
+.mcol{display:contents}
+.me>.mcol>.sec-h{margin-top:8px}
 .panelcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
 .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 0}
 .mini-stats div{padding:0 16px}
@@ -302,9 +308,9 @@ textarea.inp{min-height:84px;resize:vertical}
 .county-grid button{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:8px 4px;font-size:15px}
 .county-grid button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;max-width:90%;width:max-content;opacity:0;visibility:hidden;translate:0 12px;transition:opacity .16s var(--ease),translate .2s var(--ease),visibility 0s .2s}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;z-index:40;max-width:90%;width:max-content;opacity:0;visibility:hidden;translate:0 12px;transition:opacity .16s var(--ease),translate .2s var(--ease),visibility 0s .2s}
 .toast.show{opacity:1;visibility:visible;translate:0 0;transition:opacity .2s var(--ease),translate .25s var(--ease),visibility 0s}
-.toast button{border:0;background:none;color:var(--hazard);font-weight:700;padding:12px 16px;margin:-10px -16px -10px 4px}
+.toast button{border:0;background:none;color:var(--hazard);font-weight:700;padding:12px 16px;margin:-12px -16px -12px 4px}
 .dialog{position:fixed;inset:0;z-index:30;background:rgba(20,20,22,.5);display:none;place-items:center;padding:24px}
 .dialog.open{display:grid}
 .dialog-box{background:var(--card);border-radius:14px;padding:20px;max-width:360px;width:100%;display:grid;gap:12px}
@@ -328,7 +334,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .dialog.open .dialog-box{animation:pop .2s var(--ease)}
 @keyframes pop{from{opacity:0;scale:.96}}
 .badge[hidden]{display:none}
-.badge{position:absolute;top:0;left:calc(50% + 4px);background:var(--warn);color:#fff;font-size:11px;font-weight:700;border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;line-height:1}
+.badge{position:absolute;top:0;left:calc(50% + 4px);background:var(--warn);color:#fff;font-size:12px;font-weight:700;border-radius:999px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;line-height:1}
 .threads{display:grid;border-top:1px solid var(--line)}
 .thread{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--card);border:0;border-bottom:1px solid var(--line);padding:12px 16px;text-align:left;width:100%}
 .thread .thumb{width:64px;height:64px}
@@ -338,16 +344,16 @@ textarea.inp{min-height:84px;resize:vertical}
 .t-item,.t-last{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-last{font-size:14px}
 .thread.unread .t-last{color:var(--ink);font-weight:700}
-.t-meta{align-self:start;padding-top:2px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-size:12px;color:var(--muted)}
+.t-meta{align-self:start;padding-top:2px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-size:12px;color:var(--muted)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--warn)}
-.chat-item{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:8px 16px;background:var(--card);border:0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.chat-item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px 16px;background:var(--card);border:0;border-bottom:1px solid var(--line);text-align:left;width:100%}
 .chat-item .go{font-size:13px;color:var(--hold);font-weight:700}
 .msgs{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px;min-height:100%}
-.day{align-self:center;font-size:12px;color:var(--muted);background:var(--sunk);border-radius:999px;padding:2px 10px;margin:8px 0}
+.day{align-self:center;font-size:12px;color:var(--muted);background:var(--sunk);border-radius:999px;padding:2px 12px;margin:8px 0}
 .bub{max-width:78%;padding:8px 12px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-break:break-word;line-height:1.45}
 .bub.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.mine{align-self:flex-end;background:#FFDA6B;border-bottom-right-radius:4px}
-.bub time{display:block;font-size:11px;color:var(--muted);margin-top:2px;text-align:right;font-variant-numeric:tabular-nums}
+.bub time{display:block;font-size:12px;color:var(--muted);margin-top:2px;text-align:right;font-variant-numeric:tabular-nums}
 .bub.mine time{color:#6B5300}
 .chat-empty{margin:auto;text-align:center;color:var(--muted);font-size:14px;padding:24px}
 .quick{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 0;background:var(--card);border-top:1px solid var(--line);scrollbar-width:none}
@@ -359,22 +365,23 @@ textarea.inp{min-height:84px;resize:vertical}
 .privacy{font-size:13px;color:var(--muted);margin:0}
 
 .lg-why{margin:0;font-size:15px;color:var(--muted)}
-.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .linkbtn{border:0;background:none;color:var(--hold);font-weight:500;font-size:14px;padding:12px 0;margin:-12px 0;justify-self:start}
-.acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acct{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .acct .email{font-weight:700;word-break:break-all;margin-right:auto}
 
 .about-lead{margin:0;font-size:16px;line-height:1.7;max-width:65ch}
-.about-hero{padding:0 0 20px;gap:12px;overflow:hidden}
+.about-hero{padding:0 0 16px;gap:12px;overflow:hidden}
 .about-hero .arts{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:8px solid;border-image:repeating-linear-gradient(-45deg,var(--hazard) 0 8px,var(--ink) 8px 16px) 8}
 .about-hero .art{aspect-ratio:1;height:auto}
 .about-hero .art svg{width:130%;margin:0 -15%}
-.about-hero .slogan{font-size:26px;line-height:1.3;padding:8px 20px 0}
-.about-hero .about-lead{padding:0 20px;font-size:15px}
+.about-hero .slogan{font-size:26px;line-height:1.3;padding:4px 16px 0}
+.about-hero .about-lead{padding:0 16px;font-size:15px;max-width:none;text-wrap:pretty}
 .about-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:16px;font-size:15px;line-height:1.6}
 .about-steps li{counter-increment:s;position:relative;padding-left:48px}
 .about-steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:8px;background:var(--hazard);display:grid;place-items:center;font:700 20px/1 var(--display)}
+.about-steps li,.about-list li{text-wrap:pretty}
 .about-steps b{display:block;font-size:16px}
 .about-list.yes,.about-list.no{list-style:none;padding:0}
 .about-list.yes li,.about-list.no li{position:relative;padding-left:28px}
@@ -382,7 +389,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .about-list.no li::before,.about-list.no li::after{content:"";position:absolute;left:1px;top:11px;width:15px;height:2.5px;background:var(--warn);transform:rotate(45deg)}
 .about-list.no li::after{transform:rotate(-45deg)}
 .about-list{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px;line-height:1.6}
-.about-warn{border-color:#F2B79A;background:#FFF4EE}
+.about-warn{border-color:var(--warn-line);background:var(--card)}
 .about-meta{font-size:13px;color:var(--muted);text-align:center;margin:4px 0 8px}
 
 .skel{height:138px;border-radius:12px;background:linear-gradient(90deg,var(--sunk),#ECEAE3,var(--sunk));background-size:200% 100%;animation:sh 1.2s infinite}
@@ -420,15 +427,29 @@ textarea.inp{min-height:84px;resize:vertical}
   #list .fav,#meList .fav,#meFavs .fav{left:auto;right:8px;top:8px;width:36px;height:36px}
   /* 我的／訊息／關於：左緣對齊標題列，表單不要拉太寬 */
   .me{max-width:none;margin:0;padding:24px 16px}
-  .me>.panelcard,.me>.mini-stats,.me>.about-lead,.me>.privacy{max-width:720px}
+  .me .panelcard,.me .mini-stats,.me .privacy{max-width:720px;box-sizing:border-box;width:100%}
+  .me.me-page .panelcard,.me.me-page .mini-stats,.me.about-page .panelcard{max-width:none} /* 和下面的清單同寬 */
   #chatsView .threads{max-width:720px}
   .threads{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 16px}
-  .sheet .panel{inset:auto;top:4vh;bottom:4vh;left:50%;transform:translateX(-50%);width:min(680px,92vw);max-width:none;margin:0;border-radius:16px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.35)}
+  .sheet .panel{inset:auto;top:4vh;bottom:4vh;left:50%;transform:translateX(-50%);width:min(680px,92vw);max-width:none;margin:0;border-radius:16px;overflow:hidden;box-shadow:0 24px 64px rgba(27,28,30,.35)}
   #locSheet .panel,#loginSheet .panel{top:8vh;bottom:auto;max-height:84vh}
   /* 詳情視窗高度跟著內容，不要下面一大片空白；沒照片時不放大方塊 */
   #detailSheet .panel{bottom:auto;max-height:92vh}
   .sheet .gallery{width:100%;max-height:42vh}
   .toast{bottom:32px}
+}
+/* iPad 橫放以上 */
+@media (min-width:960px){
+  /* 我的：左邊資料、右邊刊登；關於：兩欄卡片。不讓右半邊空著 */
+  .me-page{grid-template-columns:clamp(320px,29vw,360px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px;align-items:start}
+  .me-page>h2,.about-page>h2,.about-page>.about-meta{grid-column:1/-1}
+  .mcol{display:grid;gap:16px}
+  .me>.mcol>.sec-h:first-child{margin-top:0}
+  .m-side{grid-column:1;grid-row:2}
+  .m-acct{grid-column:1;grid-row:3}
+  .m-main{grid-column:2;grid-row:2/4}
+  .about-page{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-page .panelcard{align-content:start}
 }
 @media (min-width:1100px){
   .browse-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;align-items:start}
@@ -454,7 +475,7 @@ textarea.inp{min-height:84px;resize:vertical}
 /* 互動狀態：只換顏色和邊框，一條曲線 */
 .card,.chip,.btn,.tn,.nav-btn,.seg button,.icon-btn,.thread,.tog,.loc-pill,.post-btn,.statusbar button,.county-grid button,.radios span,.kind-pick span,.inp,.search input,.filters select{transition:background-color .12s var(--ease),border-color .12s var(--ease),color .12s var(--ease),box-shadow .12s var(--ease),scale .16s var(--ease)}
 .search input:focus,.inp:focus,.composer input:focus{border-color:var(--ink)}
-.card:active,.thread:active,.chat-item:active{background:#F7F6F1}
+.card:active,.thread:active,.chat-item:active{background:var(--press)}
 /* 按下去縮一點 */
 .btn:active,.post-btn:active,.send:active,.chip:active,.icon-btn:active,.tn:active,.fav:active,.seg button:active>*,.loc-pill:active,.statusbar button:active,.county-grid button:active,.radios label:active span:not(.art),.kind-pick label:active span,.nav-btn:active>svg,.nav-post:active .nav-post-ico{scale:.96}
 .card:active{scale:.985}
@@ -467,7 +488,7 @@ textarea.inp{min-height:84px;resize:vertical}
   .card{position:relative}
   .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s var(--ease);mix-blend-mode:multiply;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),#FFE9AE,#fff 70%)}
   .card:hover::after{opacity:1}
-  .thread:hover,.chat-item:hover{background:#F7F6F1}
+  .thread:hover,.chat-item:hover{background:var(--press)}
   .btn.primary:hover,.topnav .post-btn:hover,.send:hover{background:#2E2F32}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -980,22 +1001,22 @@ function renderMe(full){
   const favs=S.favs.map(id=>getL(id)).filter(l=>l&&!S.gone[l.id]);
   const favH=favs.length?favs.map(favCard).join(""):'<div class="empty"><b>還沒有收藏</b>看到想要的材料，按愛心就會存在這裡。</div>';
   if(!full&&$("#meStats")){statsN();flip($("#meList"),()=>{$("#meList").innerHTML=listH;});flip($("#meFavs"),()=>{$("#meFavs").innerHTML=favH;});$("#meLoc").textContent=S.me.county?(S.me.county+" "+(S.me.area||"")):"設定位置";return;}
-  v.innerHTML='<div class="me">'+
+  v.innerHTML='<div class="me me-page">'+
    '<h2>我的</h2>'+
-   '<div class="mini-stats" id="meStats">'+statsH+'</div>'+
+   '<div class="mcol m-side"><div class="mini-stats" id="meStats">'+statsH+'</div>'+
    '<div class="panelcard"><div class="sec-h">我的聯絡方式</div>'+
     '<p style="margin:0;font-size:13px;color:var(--muted)">只有你自己看得到，刊登時會自動帶入。別人要點開你的刊登才會看到電話或 LINE。</p>'+
     '<div class="field"><label for="meName">聯絡人／公司</label><input class="inp" id="meName" maxlength="30" value="'+esc(S.me.name)+'" placeholder="例：陳師傅、大樹營造"></div>'+
     '<div class="row2"><div class="field"><label for="mePhone">電話</label><input class="inp" id="mePhone" inputmode="tel" maxlength="20" value="'+esc(S.me.phone)+'" placeholder="0912-345-678"></div>'+
     '<div class="field"><label for="meLine">LINE ID</label><input class="inp" id="meLine" maxlength="30" value="'+esc(S.me.line)+'" placeholder="選填"></div></div>'+
     '<div class="field"><span class="lbl">工地位置</span><button type="button" class="inp pick" id="meLoc">'+esc(S.me.county?(S.me.county+" "+(S.me.area||"")):"設定位置")+'</button></div>'+
-    '<button type="button" class="btn primary" id="meSave">儲存</button></div>'+
-   '<div class="sec-h">我的刊登</div>'+
+    '<button type="button" class="btn primary" id="meSave">儲存</button></div></div>'+
+   '<div class="mcol m-main"><div class="sec-h">我的刊登</div>'+
    '<div class="list" style="padding:0" id="meList">'+listH+'</div>'+
    '<div class="sec-h">我的收藏</div>'+
    '<div class="list" style="padding:0" id="meFavs">'+favH+'</div>'+
-   (!S.uid&&favs.length?'<p class="privacy" style="margin-top:-6px">收藏目前只存在這台裝置，登入後換手機也看得到。</p>':'')+
-   '<div class="panelcard"><div class="sec-h">帳號</div>'+(S.authUser?'<div class="acct"><span class="email">'+esc(S.authUser.email||"已登入")+'</span><button type="button" class="btn sm" id="meLogout">登出</button></div>'+(S.isOwner?'<span style="font-size:13px;color:var(--muted)">你是管理員，可以修改或刪除任何刊登。</span>':''):'<span style="font-size:14px;color:var(--muted)">還沒登入。登入後就能刊登、傳訊息，換手機也找得回你的刊登。</span><button type="button" class="btn primary" data-login>登入或註冊</button>')+'</div>'+
+   (!S.uid&&favs.length?'<p class="privacy" style="margin-top:-8px">收藏目前只存在這台裝置，登入後換手機也看得到。</p>':'')+
+   '</div><div class="panelcard m-acct"><div class="sec-h">帳號</div>'+(S.authUser?'<div class="acct"><span class="email">'+esc(S.authUser.email||"已登入")+'</span><button type="button" class="btn sm" id="meLogout">登出</button></div>'+(S.isOwner?'<span style="font-size:13px;color:var(--muted)">你是管理員，可以修改或刪除任何刊登。</span>':''):'<span style="font-size:14px;color:var(--muted)">還沒登入。登入後就能刊登、傳訊息，換手機也找得回你的刊登。</span><button type="button" class="btn primary" data-login>登入或註冊</button>')+'</div>'+
    '</div>';
   statsN();
 }
@@ -1010,7 +1031,7 @@ function fetchMissing(ids){
 }
 function renderAbout(){
   const v=$("#aboutView");if(v.childElementCount)return;
-  v.innerHTML='<div class="me">'+
+  v.innerHTML='<div class="me about-page">'+
    '<h2>關於接好料</h2>'+
    '<div class="panelcard about-hero"><div class="arts">'+["tile","wood","cement","paint","mep"].map(c=>artHTML(c)).join("")+'</div><b class="slogan">你的剩料，別人的好料</b><p class="about-lead">接好料 ReMat 讓工地多出來的材料，直接交給附近需要的人。少丟一車廢料、少付一筆清運費，也幫別人省下買新料的錢。</p></div>'+
    '<div class="panelcard"><div class="sec-h">怎麼用</div><ol class="about-steps">'+
@@ -1501,7 +1522,7 @@ $("#postForm").addEventListener("submit",async e=>{
   if($("#fRemember").checked){Object.assign(S.me,{name:data.contactName,phone:data.phone,line:data.line,county:data.county,area:data.area});saveProfile(true);}
   closeSheet("#postSheet");
   if(!editing){S.kind=kind;S.cat="all";S.q="";$("#q").value="";setView("browse");}
-  toast(editing?"已更新":"刊登成功！");
+  toast(editing?"已更新":"刊登成功");
   if(editing&&S.openId===id)openDetail(id);
 });
 
