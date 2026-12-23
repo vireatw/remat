@@ -7,6 +7,8 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
+    // Email 驗證過（Google 登入一律算驗證過）
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
     function isAdmin() {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(me()));
     }
@@ -28,11 +30,12 @@ service cloud.firestore {
         && d.desc is string && d.desc.size() <= 800
         && d.thumb is string && d.thumb.size() <= 40000
         && d.ownerId is string
-        && d.createdAt is int && d.updatedAt is int
+        && d.createdAt is int && nearNow(d.updatedAt)
         && (!('priceMode' in d) || d.priceMode in ['free', 'lot', 'unit', 'ask'])
         && (!('price' in d) || (d.price is number && d.price >= 0 && d.price < 100000000))
         && (!('photoCount' in d) || (d.photoCount is int && d.photoCount >= 0 && d.photoCount <= 4))
-        && (!('pickup' in d) || (d.pickup is list && d.pickup.size() <= 5))
+        && (!('pickup' in d) || (d.pickup is list && d.pickup.size() <= 3
+                                 && d.pickup.hasOnly(['self', 'help', 'deliver'])))
         && (!('sample' in d) || d.sample == false || isAdmin())
         && optStr(d, 'unit', 10) && optStr(d, 'spec', 80) && optStr(d, 'county', 10)
         && optStr(d, 'area', 30) && optStr(d, 'deadline', 10) && optStr(d, 'contactName', 30)
@@ -45,7 +48,7 @@ service cloud.firestore {
     // 刊登：所有人都能看；登入的人可以刊登；只有刊登者（或管理員）能改、能刪
     match /listings/{id} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.ownerId == me()
+      allow create: if verified() && request.resource.data.ownerId == me()
                     && okListing(request.resource.data)
                     && nearNow(request.resource.data.createdAt);
       allow update: if signedIn() && okListing(request.resource.data) && keepsCreatedAt()
@@ -65,6 +68,17 @@ service cloud.firestore {
     match /photos/{id} {
       allow read: if true;
       allow create, update: if signedIn() && okPhoto(id, request.resource.data);
+      allow delete: if (signedIn() && resource.data.ownerId == me()) || isAdmin();
+    }
+
+    // 聯絡方式（電話、LINE）：登入的人才看得到；只有刊登者（或管理員）能寫
+    match /contacts/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['phone', 'line', 'ownerId'])
+        && optStr(request.resource.data, 'phone', 20) && optStr(request.resource.data, 'line', 30)
+        && request.resource.data.ownerId == get(/databases/$(database)/documents/listings/$(id)).data.ownerId
+        && (request.resource.data.ownerId == me() || isAdmin());
       allow delete: if (signedIn() && resource.data.ownerId == me()) || isAdmin();
     }
 
@@ -90,7 +104,8 @@ service cloud.firestore {
     // 聊天：只有買家和賣家兩個人看得到；每個人只能改「自己」的部分
     match /chats/{tid} {
       allow read: if signedIn() && me() in resource.data.members;
-      allow create: if signedIn()
+      allow create: if verified()
+        && (!('createdAt' in request.resource.data) || nearNow(request.resource.data.createdAt))
         && request.resource.data.keys().hasOnly(['listingId','title','cat','sellerId','buyerId','members',
                                                  'sellerName','buyerName','createdAt','lastText','lastAt','lastFrom','readAt'])
         && request.resource.data.buyerId == me()

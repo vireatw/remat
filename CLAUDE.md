@@ -43,6 +43,7 @@ A marketplace for leftover construction materials in Taiwan. Sites with surplus 
   - `photoCount`, `thumb` (JPEG data URL, under about 26 KB)
   - `ownerId`, `status`: `open`|`hold`|`done`
   - `createdAt`, `updatedAt` (ms)
+- `contacts/{listingId}`: `{phone, line, ownerId}`. Readable only when signed in; written by the listing owner (or an admin) right after the listing. New listings do **not** store `phone`/`line` in `listings`. Legacy listings that still have them are moved automatically (`migrateContacts`) when their owner or an admin opens the site; the rules still accept those two fields so old cached pages keep working. Once nothing legacy is left, remove `phone`/`line` from the `okListing` whitelist and the fallback in the post-submit handler.
 - `photos/{listingId}-{i}`: `{img, listingId, ownerId}`. Full-size photos are compressed JPEG data URLs under about 200 KB, at most 4 per listing.
 - `users/{uid}`: the private contact profile (`name, phone, line, county, area`) plus `favs` (array of listing ids, stored oldest→newest, max 300; the app shows them newest first). Profile saves use `set(..., {merge:true})`; favorites change one id at a time with `arrayUnion`/`arrayRemove`, so writes never overwrite each other. Logged-out favorites live in localStorage `jieliao.favs` (guest only); on login they are merged into the account and the local list is cleared. On logout, name/phone/line are cleared locally (location is kept).
 - `admins/{uid}`: if this doc exists, the user is an admin. Admins are added by hand in the console only.
@@ -57,6 +58,8 @@ If you change any field, update `firestore.rules` to match and tell Danny to rep
 
 ## Product rules
 - **Never allow or show examples of 剩餘土石方 (soil) or 營建廢棄物 (construction waste).** Both must be handled by licensed operators under Taiwanese law. The 關於 page says so.
+- **Email must be verified** (`request.auth.token.email_verified`; Google sign-in always is) to create a listing or start a new chat. The client asks via `needVerify()`; replying in an existing chat and editing your own listing do not need it.
+- **App Check** is optional and off until `appCheckKey` (reCAPTCHA v3 site key) is filled in `config.js`. Only turn on enforcement in the Firebase console after the key has been live for a day and the App Check metrics show verified requests.
 - The platform does not handle payments. Safety copy should tell people to inspect goods on site before paying and never to transfer money first.
 - Chats must stay private to the buyer and seller. This is enforced in the rules, not only in the UI.
 - UI copy is in Traditional Chinese (Taiwan), using site terms: 出料, 求料, 接料, 清場, 刊登.
