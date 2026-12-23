@@ -82,7 +82,7 @@ If you change any field, update `firestore.rules` to match and tell Danny to rep
   - **Phone (<768px):** one column. Bottom nav in this order: **找料 · 訊息 · 刊登 (raised yellow, center) · 關於 · 我的**.
   - **≥768px (iPad):** nav moves into the header (`.topnav`), listings become a card grid, and sheets become centered modals.
   - **≥1100px (desktop):** left filter sidebar, 3-column grid, two-column listing detail.
-- **Spacing:** 16px side gutter everywhere on mobile, so left edges line up from the header down to the bottom nav. On ≥768px, 我的/訊息/關於 align with the header's left edge and forms are capped at 720px.
+- **Spacing:** 16px side gutter everywhere on mobile, so left edges line up from the header down to the bottom nav. On ≥768px, 我的/訊息/關於 align with the header's left edge and use the full content width; at ≥960px 我的 is two columns (profile and account left, listings and favourites right) and 關於 is a two-column card grid. The post form sheet stays capped at 720px. Font sizes in use: 12, 13, 14, 15, 16, 20, 22, 24, 26, 32, 34. Paddings and gaps are multiples of 4 (6 and 14 only inside small controls).
 - **Tap targets:** at least 40px (chips, filters, small buttons) and 44px for icon buttons; the card heart is 36px with a 44px hit area. People use this outdoors, sometimes with gloves.
 - **Text colors:** `--muted` `#5E6166`, `--warn-text` `#B33A08` for orange-red text (keep `--warn` for fills). Keep text contrast ≥ 4.5:1.
 - **URLs:** `#l=<listingId>` opens a listing (set while the detail sheet is open, used by the 分享 button); `#post` opens the post form (home-screen shortcut).
